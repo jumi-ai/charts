@@ -52,15 +52,6 @@
     },
     {
       "customType": "regex",
-      "description": "zizmor version in the lint job.",
-      "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
-      "matchStrings": ["ZIZMOR_VERSION:\\s*(?<currentValue>\\d+\\.\\d+\\.\\d+)"],
-      "depNameTemplate": "zizmor",
-      "packageNameTemplate": "zizmor",
-      "datasourceTemplate": "pypi"
-    },
-    {
-      "customType": "regex",
       "description": "kind CLI version in the e2e download URLs. Both mirrors move in one pull.",
       "managerFilePatterns": ["/^\\.github/workflows/[^/]+\\.ya?ml$/"],
       "matchStrings": [
