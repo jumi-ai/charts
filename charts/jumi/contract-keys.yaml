@@ -278,6 +278,10 @@ keys:
     kind: extraEnv
     components: [engine, worker]
     note: Optional checkpoint max age. Set via jobs.extraEnv when needed.
+  JUMI_CONFIG_REQUIRED_OWNERS:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional required owners list. Set via jobs.extraEnv / top-level extraEnv when needed.
   JUMI_FORGE_IDENTITY:
     kind: extraEnv
     components: [router, engine, worker]
@@ -294,6 +298,10 @@ keys:
     kind: extraEnv
     components: [router, engine, worker]
     note: Optional Pi profile catalog file (JSON object of named profiles; required with JUMI_HARNESS_MODE=pi, never read in legacy mode). Set via jobs.extraEnv / top-level extraEnv when needed.
+  JUMI_PI_WRITER_REVIEW_ROUTING:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional deployment toggle for writer/reviewer routing. Set via jobs.extraEnv / top-level extraEnv when needed.
   JUMI_SEARXNG_URL:
     kind: extraEnv
     components: [router, engine, worker]
