@@ -4,7 +4,7 @@ Helm chart for a self-hosted Jumi control plane.
 
 It installs a router, a control StatefulSet, one-shot Job templates, and optional Postgres.
 
-Chart `0.10.0` is tested against image tag `v11.10.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
+Chart `0.11.0` is tested against image tag `v11.11.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
 
 ## What you get
 
@@ -43,7 +43,7 @@ Bundled Postgres skips `DATABASE_URL` and reads `postgres-password` from that sa
 From the packaged chart:
 
 ```bash
-helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 0.10.0 \
+helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 0.11.0 \
   --set secret.existingSecret=jumi-secrets \
   --set gitea.url=https://gitea.example \
   --set gitea.allowedOrgs=your-org
@@ -175,12 +175,17 @@ Every env key in `deploy/contract.md` at the pinned `appVersion` is classified i
 <!-- contract-keys:extraEnv:start -->
 - `BOARD_PEER_TOKEN` (router): peer factory board token. Router-only; use `router.extraEnv` / `router.extraEnvFrom`.
 - `BOARD_PEER_URL` (router): peer factory board URL (port 3001). Set via `router.extraEnv` when peering factories.
+- `CHATGPT_OSS_ACCESS_FILE` (router, engine, worker): optional ChatGPT OSS access file. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `CHATGPT_OSS_TOKEN_URL_OVERRIDE` (control): ChatGPT OSS token URL override. Set via `control.extraEnv` when testing.
 - `CODEX_REFRESH_TOKEN_URL_OVERRIDE` (control): Codex refresh URL override. Set via `control.extraEnv` when testing.
 - `CONTROL_JOB_NAMESPACE` (control): Job namespace override. Set via `control.extraEnv` when needed.
 - `CONTROL_K8S_API_URL` (control): Kubernetes API override. Set via `control.extraEnv` when needed.
 - `CONTROL_K8S_CA_FILE` (control): Kubernetes CA override. Set via `control.extraEnv` when needed.
 - `CONTROL_K8S_TOKEN_FILE` (control): service-account token override. Set via `control.extraEnv` when needed.
 - `CONTROL_POLL_MS` (control): control poll interval. Set via `control.extraEnv` when tuning.
+- `CONTROL_SOL_GRANT_FILE` (control): Sol plan grant file. Set via `control.extraEnv` when needed.
+- `CONTROL_SOL_SECRET_NAME` (control): Sol bearer token Secret name. Set via `control.extraEnv` when needed.
+- `CONTROL_SOL_SECRET_NAMESPACE` (control): Sol bearer token Secret namespace. Set via `control.extraEnv` when needed.
 - `FOLLOWUP_IGNORE_LOGINS` (router, engine, worker): login ignore list. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `GITEA_WEBHOOK_AUTH_TOKEN` (router): Gitea webhook auth token (long-lived). Router-only; chart runs no `worker_server`.
 - `GRADLE_SEED_HOME` (engine, worker): read-only Gradle seed. Set via `jobs.extraEnv` when warming caches.
@@ -237,6 +242,12 @@ Point the forge hook at the router only.
 - GitHub: `https://<ingress>/webhooks/github`
 
 Enable the events the app README lists.
+
+## Upgrade from 0.10.0
+
+- Chart `0.11.0` pins Jumi `v11.11.0`. `image.reviewer.tag` / `image.worker.tag` still override the default. Merging the version bump publishes (the existing publish-on-version-bump job); do not tag by hand.
+- No breaking changes in the `v11.10.0` → `v11.11.0` range.
+- New optional GitOps (no value changes required, `extraEnv` is enough): Jumi `v11.11.0` adds `CHATGPT_OSS_ACCESS_FILE` (optional ChatGPT OSS access file for reviewer, worker, and one-shot Jobs; renders via `jobs.extraEnv` for Jobs plus top-level `extraEnv` for the router), `CHATGPT_OSS_TOKEN_URL_OVERRIDE` (optional ChatGPT OSS token URL override for control), `CONTROL_SOL_GRANT_FILE` (optional Sol plan grant file for control), `CONTROL_SOL_SECRET_NAME` (optional Sol bearer token Secret name for control), and `CONTROL_SOL_SECRET_NAMESPACE` (optional Sol bearer token Secret namespace for control). The control-only keys render via `control.extraEnv`; no chart value will be added.
 
 ## Upgrade from 0.9.0
 
