@@ -222,6 +222,14 @@ keys:
     kind: extraEnv
     components: [router]
     note: Peer factory board token. Router-only; use router.extraEnv / router.extraEnvFrom.
+  CHATGPT_OSS_ACCESS_FILE:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional ChatGPT OSS access file. Set via jobs.extraEnv / top-level extraEnv when needed.
+  CHATGPT_OSS_TOKEN_URL_OVERRIDE:
+    kind: extraEnv
+    components: [control]
+    note: Optional ChatGPT OSS token URL override for control. Set via control.extraEnv when testing.
   CODEX_REFRESH_TOKEN_URL_OVERRIDE:
     kind: extraEnv
     components: [control]
@@ -246,6 +254,18 @@ keys:
     kind: extraEnv
     components: [control]
     note: Optional control poll interval. Set via control.extraEnv when tuning.
+  CONTROL_SOL_GRANT_FILE:
+    kind: extraEnv
+    components: [control]
+    note: Optional Sol plan grant file for control. Set via control.extraEnv when needed.
+  CONTROL_SOL_SECRET_NAME:
+    kind: extraEnv
+    components: [control]
+    note: Optional Sol bearer token Secret name for control. Set via control.extraEnv when needed.
+  CONTROL_SOL_SECRET_NAMESPACE:
+    kind: extraEnv
+    components: [control]
+    note: Optional Sol bearer token Secret namespace for control. Set via control.extraEnv when needed.
   FOLLOWUP_IGNORE_LOGINS:
     kind: extraEnv
     components: [router, engine, worker]
