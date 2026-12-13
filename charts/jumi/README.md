@@ -4,7 +4,7 @@ Helm chart for a self-hosted Jumi control plane.
 
 It installs a router, a control StatefulSet, one-shot Job templates, and optional Postgres.
 
-Chart `0.11.0` is tested against image tag `v11.11.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
+Chart `0.12.0` is tested against image tag `v11.12.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
 
 ## What you get
 
@@ -43,7 +43,7 @@ Bundled Postgres skips `DATABASE_URL` and reads `postgres-password` from that sa
 From the packaged chart:
 
 ```bash
-helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 0.11.0 \
+helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 0.12.0 \
   --set secret.existingSecret=jumi-secrets \
   --set gitea.url=https://gitea.example \
   --set gitea.allowedOrgs=your-org
@@ -187,6 +187,8 @@ Every env key in `deploy/contract.md` at the pinned `appVersion` is classified i
 - `CONTROL_SOL_SECRET_NAME` (control): Sol bearer token Secret name. Set via `control.extraEnv` when needed.
 - `CONTROL_SOL_SECRET_NAMESPACE` (control): Sol bearer token Secret namespace. Set via `control.extraEnv` when needed.
 - `FOLLOWUP_IGNORE_LOGINS` (router, engine, worker): login ignore list. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `GITEA_DENIED_REPOS` (router, engine, worker): optional Gitea denied repos list. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `GITEA_SAME_REPO_ONLY` (router, engine, worker): optional Gitea same-repo-only toggle. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `GITEA_WEBHOOK_AUTH_TOKEN` (router): Gitea webhook auth token (long-lived). Router-only; chart runs no `worker_server`.
 - `GRADLE_SEED_HOME` (engine, worker): read-only Gradle seed. Set via `jobs.extraEnv` when warming caches.
 - `IGNORE_CONFLICTS_LABEL` (router): conflict label (long-lived). Router-only; chart runs no `worker_server`.
@@ -200,6 +202,7 @@ Every env key in `deploy/contract.md` at the pinned `appVersion` is classified i
 - `JUMI_PI_ALLOWED_ROUTES` (router, engine, worker): Pi route allowlist (CSV of profile names, unset means all Pi routes off). Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_PI_PROFILES_FILE` (router, engine, worker): Pi profile catalog file (JSON object of named profiles; required with `JUMI_HARNESS_MODE=pi`, never read in legacy mode). Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_PI_WRITER_REVIEW_ROUTING` (router, engine, worker): optional deployment toggle for writer/reviewer routing. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `JUMI_SAME_REPO_ONLY` (router, engine, worker): optional same-repo-only toggle. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_SEARXNG_URL` (router, engine, worker): optional `http(s)` SearXNG base URL. Set via `jobs.extraEnv`; needs no chart value.
 - `JUMI_VERIFY_ATTEMPTS_MAX` (engine, worker): verify attempts max. Set via `jobs.extraEnv` when needed.
 - `JUMI_VERIFY_ENABLED` (engine, worker): verify toggle. Set via `jobs.extraEnv` when needed.
@@ -242,6 +245,12 @@ Point the forge hook at the router only.
 - GitHub: `https://<ingress>/webhooks/github`
 
 Enable the events the app README lists.
+
+## Upgrade from 0.11.0
+
+- Chart `0.12.0` pins Jumi `v11.12.0`. `image.reviewer.tag` / `image.worker.tag` still override the default. Merging the version bump publishes (the existing publish-on-version-bump job); do not tag by hand.
+- No breaking changes in the `v11.11.0` → `v11.12.0` range.
+- New optional GitOps (no value changes required, `extraEnv` is enough): Jumi `v11.12.0` adds `GITEA_DENIED_REPOS` (optional Gitea denied repos list for reviewer, worker, and one-shot Jobs), `GITEA_SAME_REPO_ONLY` (optional Gitea same-repo-only toggle for reviewer, worker, and one-shot Jobs), and `JUMI_SAME_REPO_ONLY` (optional same-repo-only toggle for reviewer, worker, and one-shot Jobs). All three render via `jobs.extraEnv` (Jobs) plus top-level `extraEnv` (router); no chart value will be added.
 
 ## Upgrade from 0.10.0
 

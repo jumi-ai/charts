@@ -270,6 +270,14 @@ keys:
     kind: extraEnv
     components: [router, engine, worker]
     note: Optional login ignore list. Set via jobs.extraEnv / top-level extraEnv when needed.
+  GITEA_DENIED_REPOS:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional Gitea denied repos list. Set via jobs.extraEnv / top-level extraEnv when needed.
+  GITEA_SAME_REPO_ONLY:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional Gitea same-repo-only toggle. Set via jobs.extraEnv / top-level extraEnv when needed.
   GITEA_WEBHOOK_AUTH_TOKEN:
     kind: extraEnv
     components: [router]
@@ -322,6 +330,10 @@ keys:
     kind: extraEnv
     components: [router, engine, worker]
     note: Optional deployment toggle for writer/reviewer routing. Set via jobs.extraEnv / top-level extraEnv when needed.
+  JUMI_SAME_REPO_ONLY:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional same-repo-only toggle. Set via jobs.extraEnv / top-level extraEnv when needed.
   JUMI_SEARXNG_URL:
     kind: extraEnv
     components: [router, engine, worker]
