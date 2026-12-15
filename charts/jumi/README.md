@@ -4,7 +4,7 @@ Helm chart for a self-hosted Jumi control plane.
 
 It installs a router, a control StatefulSet, one-shot Job templates, and optional Postgres.
 
-Chart `0.12.0` is tested against image tag `v11.12.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
+Chart `1.0.0` is tested against image tag `v12.0.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
 
 ## What you get
 
@@ -43,7 +43,7 @@ Bundled Postgres skips `DATABASE_URL` and reads `postgres-password` from that sa
 From the packaged chart:
 
 ```bash
-helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 0.12.0 \
+helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 1.0.0 \
   --set secret.existingSecret=jumi-secrets \
   --set gitea.url=https://gitea.example \
   --set gitea.allowedOrgs=your-org
@@ -245,6 +245,12 @@ Point the forge hook at the router only.
 - GitHub: `https://<ingress>/webhooks/github`
 
 Enable the events the app README lists.
+
+## Upgrade from 0.12.0
+
+- Chart `1.0.0` pins Jumi `v12.0.0`. `image.reviewer.tag` / `image.worker.tag` still override the default. Merging the version bump publishes (the existing publish-on-version-bump job); do not tag by hand.
+- No breaking changes in the `v11.12.0` → `v12.0.0` range.
+- New required GitOps (no value changes required, the chart sets it): Jumi `v12.0.0` requires `CONTROL_WORKER_JOB_TEMPLATE_FILE` for the reviewer (the router uses the selected worker Job harness for GitHub follow-up CI holds; unset means local/dev with no crash). The chart now mounts the jobs ConfigMap into the router at `/etc/jumi/jobs` (read-only, as on control) and sets `CONTROL_WORKER_JOB_TEMPLATE_FILE=/etc/jumi/jobs/worker.json`; GitOps does not set anything.
 
 ## Upgrade from 0.11.0
 
