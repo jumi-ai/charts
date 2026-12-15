@@ -201,7 +201,7 @@ keys:
     note: Set by the chart (/etc/jumi/jobs/engine.json, ConfigMap mount).
   CONTROL_WORKER_JOB_TEMPLATE_FILE:
     kind: internal
-    note: Set by the chart (/etc/jumi/jobs/worker.json, ConfigMap mount).
+    note: Set by the chart (router + control: /etc/jumi/jobs/worker.json, jobs ConfigMap mount).
   HOST:
     kind: internal
     note: App default (3000/3001 wiring in chart). Do not override via extraEnv.

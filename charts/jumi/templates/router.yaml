@@ -88,6 +88,10 @@ spec:
             {{- include "jumi.gitEnv" $root | nindent 12 }}
             {{- include "jumi.phoenixEnv" $root | nindent 12 }}
             {{- include "jumi.boardMcpEnv" $root | nindent 12 }}
+            # Jumi v12 reviewer harness: the router reads the worker Job
+            # template for GitHub follow-up CI holds; same file control uses.
+            - name: CONTROL_WORKER_JOB_TEMPLATE_FILE
+              value: /etc/jumi/jobs/worker.json
             {{- if $root.Values.jobs.engine.allowUnsandboxedReviews }}
             - name: JUMI_ALLOW_UNSANDBOXED_REVIEWS
               value: "1"
@@ -129,6 +133,9 @@ spec:
               mountPath: /work
             - name: data
               mountPath: /data
+            - name: jobs
+              mountPath: /etc/jumi/jobs
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
@@ -136,6 +143,9 @@ spec:
           emptyDir: {}
         - name: data
           emptyDir: {}
+        - name: jobs
+          configMap:
+            name: {{ include "jumi.fullname" $root }}-jobs
 ---
 apiVersion: v1
 kind: Service
