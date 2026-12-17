@@ -198,7 +198,7 @@ keys:
     note: Placeholder in the Job template; control fills in the ledger row id per Job.
   CONTROL_ENGINE_JOB_TEMPLATE_FILE:
     kind: internal
-    note: Set by the chart (/etc/jumi/jobs/engine.json, ConfigMap mount).
+    note: Set by the chart (router + control: /etc/jumi/jobs/engine.json, jobs ConfigMap mount).
   CONTROL_WORKER_JOB_TEMPLATE_FILE:
     kind: internal
     note: Set by the chart (router + control: /etc/jumi/jobs/worker.json, jobs ConfigMap mount).
