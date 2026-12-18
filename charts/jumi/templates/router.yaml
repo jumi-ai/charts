@@ -92,6 +92,10 @@ spec:
             # template for GitHub follow-up CI holds; same file control uses.
             - name: CONTROL_WORKER_JOB_TEMPLATE_FILE
               value: /etc/jumi/jobs/worker.json
+            # Jumi v13 reviewer harness: the router reads the engine Job
+            # template; same file control uses.
+            - name: CONTROL_ENGINE_JOB_TEMPLATE_FILE
+              value: /etc/jumi/jobs/engine.json
             {{- if $root.Values.jobs.engine.allowUnsandboxedReviews }}
             - name: JUMI_ALLOW_UNSANDBOXED_REVIEWS
               value: "1"
