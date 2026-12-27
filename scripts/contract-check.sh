@@ -10,12 +10,14 @@ contract_url="https://raw.githubusercontent.com/jumi-ai/jumi/v${appVersion}/depl
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-python3 - "$contract_url" "$work/contract.md" <<'PY'
-import sys, urllib.request
-url, dest = sys.argv[1], sys.argv[2]
-with urllib.request.urlopen(url, timeout=60) as r, open(dest, "wb") as f:
-    f.write(r.read())
-PY
+# Retry transient failures the same way the Helm and public-pull download
+# steps do: raw.githubusercontent.com intermittently answers 503
+# (Backend.max_conn reached), which must not fail the contract job.
+if ! curl -fsSL --retry 5 --retry-delay 10 --retry-all-errors \
+  -o "$work/contract.md" "$contract_url"; then
+  echo "contract-check: failed to fetch ${contract_url} after retries" >&2
+  exit 1
+fi
 
 render() {
   local name="$1"
