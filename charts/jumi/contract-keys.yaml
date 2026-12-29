@@ -374,6 +374,10 @@ keys:
     kind: extraEnv
     components: [router, engine, worker]
     note: Optional job attempts cap. Set via jobs.extraEnv when needed.
+  MAX_MODEL_RUNS_PER_24H:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional cap on model runs Jumi starts in 24 hours. Set via jobs.extraEnv / top-level extraEnv when needed.
   MAX_OUTPUT_BYTES:
     kind: extraEnv
     components: [router, engine, worker]
@@ -386,6 +390,14 @@ keys:
     kind: extraEnv
     components: [router]
     note: Optional patch bytes ceiling (reviewer). Set via router.extraEnv; no chart value.
+  MAX_QUOTA_PERCENT_5H:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional 5-hour subscription quota percent threshold. Set via jobs.extraEnv / top-level extraEnv when needed.
+  MAX_QUOTA_PERCENT_WEEKLY:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional weekly subscription quota percent threshold. Set via jobs.extraEnv / top-level extraEnv when needed.
   MAX_WEBHOOK_BYTES:
     kind: extraEnv
     components: [router]
