@@ -4,7 +4,7 @@ Helm chart for a self-hosted Jumi control plane.
 
 It installs a router, a control StatefulSet, one-shot Job templates, and optional Postgres.
 
-Chart `2.0.0` is tested against image tag `v13.0.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
+Chart `2.1.0` is tested against image tag `v13.1.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
 
 ## What you get
 
@@ -43,7 +43,7 @@ Bundled Postgres skips `DATABASE_URL` and reads `postgres-password` from that sa
 From the packaged chart:
 
 ```bash
-helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 2.0.0 \
+helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 2.1.0 \
   --set secret.existingSecret=jumi-secrets \
   --set gitea.url=https://gitea.example \
   --set gitea.allowedOrgs=your-org
@@ -213,9 +213,12 @@ Every env key in `deploy/contract.md` at the pinned `appVersion` is classified i
 - `MAX_FOLLOWUP_ROUNDS` (router, engine, worker): follow-up rounds cap. Set via `jobs.extraEnv` when needed.
 - `MAX_INCOMPLETE_RETRIES` (router, engine, worker): incomplete-run retries cap. Set via `jobs.extraEnv` when needed.
 - `MAX_JOB_ATTEMPTS` (router, engine, worker): job attempts cap. Set via `jobs.extraEnv` when needed.
+- `MAX_MODEL_RUNS_PER_24H` (router, engine, worker): optional cap on model runs Jumi starts in 24 hours. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `MAX_OUTPUT_BYTES` (router, engine, worker): output bytes cap. Set via `jobs.extraEnv` when needed.
 - `MAX_PATCH_BYTES` (router): patch bytes cap (reviewer). Set via `router.extraEnv` when needed.
 - `MAX_PATCH_BYTES_MAX` (router): patch bytes ceiling (reviewer). Set via `router.extraEnv`; no chart value.
+- `MAX_QUOTA_PERCENT_5H` (router, engine, worker): optional 5-hour subscription quota percent threshold. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `MAX_QUOTA_PERCENT_WEEKLY` (router, engine, worker): optional weekly subscription quota percent threshold. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `MAX_WEBHOOK_BYTES` (router): webhook bytes cap (long-lived). Router-only; chart runs no `worker_server`.
 - `OPENCODE_CONFIG` (router, engine, worker): OpenCode config override. Set via `jobs.extraEnv` when needed.
 - `OPENCODE_FALLBACK_MODEL` (router, engine, worker): OpenCode fallback model. Set via `jobs.extraEnv` when needed.
@@ -245,6 +248,12 @@ Point the forge hook at the router only.
 - GitHub: `https://<ingress>/webhooks/github`
 
 Enable the events the app README lists.
+
+## Upgrade from 2.0.0
+
+- Chart `2.1.0` pins Jumi `v13.1.0`. `image.reviewer.tag` / `image.worker.tag` still override the default. Merging the version bump publishes (the existing publish-on-version-bump job); do not tag by hand.
+- No breaking changes in the `v13.0.0` → `v13.1.0` range.
+- New optional GitOps (no value changes required, `extraEnv` is enough): Jumi `v13.1.0` adds `MAX_MODEL_RUNS_PER_24H` (optional cap on model runs Jumi starts in 24 hours for reviewer, worker, and one-shot Jobs), `MAX_QUOTA_PERCENT_5H` (optional 5-hour subscription quota percent threshold for reviewer, worker, and one-shot Jobs), and `MAX_QUOTA_PERCENT_WEEKLY` (optional weekly subscription quota percent threshold for reviewer, worker, and one-shot Jobs). All three render via `jobs.extraEnv` (Jobs) plus top-level `extraEnv` (router); no chart value will be added.
 
 ## Upgrade from 1.0.0
 
