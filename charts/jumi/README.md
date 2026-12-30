@@ -4,7 +4,7 @@ Helm chart for a self-hosted Jumi control plane.
 
 It installs a router, a control StatefulSet, one-shot Job templates, and optional Postgres.
 
-Chart `2.1.0` is tested against image tag `v13.1.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
+Chart `2.2.0` is tested against image tag `v13.2.0`. Images are `ghcr.io/jumi-ai/jumi-reviewer` and `ghcr.io/jumi-ai/jumi-worker`.
 
 ## What you get
 
@@ -43,7 +43,7 @@ Bundled Postgres skips `DATABASE_URL` and reads `postgres-password` from that sa
 From the packaged chart:
 
 ```bash
-helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 2.1.0 \
+helm install jumi oci://ghcr.io/jumi-ai/charts/jumi --version 2.2.0 \
   --set secret.existingSecret=jumi-secrets \
   --set gitea.url=https://gitea.example \
   --set gitea.allowedOrgs=your-org
@@ -201,6 +201,7 @@ Every env key in `deploy/contract.md` at the pinned `appVersion` is classified i
 - `JUMI_HARNESS_MODE` (router, engine, worker): harness mode (`legacy` or `pi`, default `legacy`). Set via `jobs.extraEnv` / top-level `extraEnv` when testing Pi.
 - `JUMI_PI_ALLOWED_ROUTES` (router, engine, worker): Pi route allowlist (CSV of profile names, unset means all Pi routes off). Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_PI_PROFILES_FILE` (router, engine, worker): Pi profile catalog file (JSON object of named profiles; required with `JUMI_HARNESS_MODE=pi`, never read in legacy mode). Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `JUMI_PI_SKILL_PACKS_FILE` (router, engine, worker): optional Pi text skill packs manifest file (approved, digest-pinned skills; never read in legacy mode). Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_PI_WRITER_REVIEW_ROUTING` (router, engine, worker): optional deployment toggle for writer/reviewer routing. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_SAME_REPO_ONLY` (router, engine, worker): optional same-repo-only toggle. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `JUMI_SEARXNG_URL` (router, engine, worker): optional `http(s)` SearXNG base URL. Set via `jobs.extraEnv`; needs no chart value.
@@ -208,12 +209,15 @@ Every env key in `deploy/contract.md` at the pinned `appVersion` is classified i
 - `JUMI_VERIFY_ENABLED` (engine, worker): verify toggle. Set via `jobs.extraEnv` when needed.
 - `JUMI_VERIFY_TIMEOUT_MAX_MS` (engine, worker): verify timeout ceiling. Set via `jobs.extraEnv` when needed.
 - `MAX_CONFLICT_ROUNDS` (engine, worker): worker conflict rounds cap. Set via `jobs.extraEnv` when needed.
+- `MAX_API_KEY_USD_PER_MONTH` (router, engine, worker): optional monthly USD spend cap per API key. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `MAX_FILES` (router): review file cap (reviewer). Set via `router.extraEnv` when needed.
 - `MAX_FILES_MAX` (router): review file ceiling (reviewer). Set via `router.extraEnv`; no chart value.
 - `MAX_FOLLOWUP_ROUNDS` (router, engine, worker): follow-up rounds cap. Set via `jobs.extraEnv` when needed.
 - `MAX_INCOMPLETE_RETRIES` (router, engine, worker): incomplete-run retries cap. Set via `jobs.extraEnv` when needed.
 - `MAX_JOB_ATTEMPTS` (router, engine, worker): job attempts cap. Set via `jobs.extraEnv` when needed.
 - `MAX_MODEL_RUNS_PER_24H` (router, engine, worker): optional cap on model runs Jumi starts in 24 hours. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `MAX_NEW_ISSUES_PER_DAY` (router, engine, worker): optional cap on new issues Jumi starts per day. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
+- `MAX_OPEN_PRS_PER_REPO` (router, engine, worker): optional cap on open Jumi pull requests per repository. Set via `jobs.extraEnv` / top-level `extraEnv` when needed.
 - `MAX_OUTPUT_BYTES` (router, engine, worker): output bytes cap. Set via `jobs.extraEnv` when needed.
 - `MAX_PATCH_BYTES` (router): patch bytes cap (reviewer). Set via `router.extraEnv` when needed.
 - `MAX_PATCH_BYTES_MAX` (router): patch bytes ceiling (reviewer). Set via `router.extraEnv`; no chart value.
@@ -248,6 +252,12 @@ Point the forge hook at the router only.
 - GitHub: `https://<ingress>/webhooks/github`
 
 Enable the events the app README lists.
+
+## Upgrade from 2.1.0
+
+- Chart `2.2.0` pins Jumi `v13.2.0`. `image.reviewer.tag` / `image.worker.tag` still override the default. Merging the version bump publishes (the existing publish-on-version-bump job); do not tag by hand.
+- No breaking changes in the `v13.1.0` → `v13.2.0` range.
+- New optional GitOps (no value changes required, `extraEnv` is enough): Jumi `v13.2.0` adds `MAX_API_KEY_USD_PER_MONTH` (optional monthly USD spend cap per API key for reviewer, worker, and one-shot Jobs), `MAX_OPEN_PRS_PER_REPO` (optional cap on open Jumi pull requests per repository for reviewer, worker, and one-shot Jobs), `MAX_NEW_ISSUES_PER_DAY` (optional cap on new issues Jumi starts per day for reviewer, worker, and one-shot Jobs), and `JUMI_PI_SKILL_PACKS_FILE` (optional Pi text skill packs manifest file for approved, digest-pinned skills for reviewer, worker, and one-shot Jobs). All four render via `jobs.extraEnv` (Jobs) plus top-level `extraEnv` (router); no chart value is added.
 
 ## Upgrade from 2.0.0
 

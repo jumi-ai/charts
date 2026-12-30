@@ -326,6 +326,10 @@ keys:
     kind: extraEnv
     components: [router, engine, worker]
     note: Optional Pi profile catalog file (JSON object of named profiles; required with JUMI_HARNESS_MODE=pi, never read in legacy mode). Set via jobs.extraEnv / top-level extraEnv when needed.
+  JUMI_PI_SKILL_PACKS_FILE:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional Pi text skill packs manifest file (approved, digest-pinned skills; never read in legacy mode). Set via jobs.extraEnv / top-level extraEnv when needed.
   JUMI_PI_WRITER_REVIEW_ROUTING:
     kind: extraEnv
     components: [router, engine, worker]
@@ -354,6 +358,10 @@ keys:
     kind: extraEnv
     components: [engine, worker]
     note: Optional worker conflict rounds cap. Set via jobs.extraEnv when needed.
+  MAX_API_KEY_USD_PER_MONTH:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional monthly USD spend cap per API key. Set via jobs.extraEnv / top-level extraEnv when needed.
   MAX_FILES:
     kind: extraEnv
     components: [router]
@@ -378,6 +386,14 @@ keys:
     kind: extraEnv
     components: [router, engine, worker]
     note: Optional cap on model runs Jumi starts in 24 hours. Set via jobs.extraEnv / top-level extraEnv when needed.
+  MAX_NEW_ISSUES_PER_DAY:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional cap on new issues Jumi starts per day. Set via jobs.extraEnv / top-level extraEnv when needed.
+  MAX_OPEN_PRS_PER_REPO:
+    kind: extraEnv
+    components: [router, engine, worker]
+    note: Optional cap on open Jumi pull requests per repository. Set via jobs.extraEnv / top-level extraEnv when needed.
   MAX_OUTPUT_BYTES:
     kind: extraEnv
     components: [router, engine, worker]
